@@ -175,3 +175,10 @@ html[data-tema=oscuro] .tag.confirmado{color:#2B2340}
   linear-gradient(to bottom,transparent calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% - .5px),rgba(255,255,255,.45) calc(33.33% + .5px),transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% - .5px),rgba(255,255,255,.45) calc(66.66% + .5px),transparent calc(66.66% + .5px))}
 .marca .g{color:var(--fucsia)}.marca .l{color:#E07A9B}
 html[data-tema=oscuro] .fotos-grid .ft.nueva{background:#211B2D}
+/* Logo sobre la foto (v1.2.0) */
+.editor-wrap .cv-sello{position:absolute;top:8px;left:8px;width:calc(100% - 16px)!important;height:auto;aspect-ratio:1/1;border-radius:10px;touch-action:none;cursor:grab}
+.pos-grid{display:grid;grid-template-columns:repeat(3,52px);gap:6px}
+.pos-grid button{height:52px;border-radius:12px;border:2px solid var(--lila);background:#fff;color:var(--morado);font-size:1.25rem;font-weight:800;cursor:pointer}
+.pos-grid button.on{background:var(--morado);border-color:var(--morado);color:#fff}
+html[data-tema=oscuro] .pos-grid button{background:#211B2D;color:var(--morado-o)}
+html[data-tema=oscuro] .pos-grid button.on{background:var(--morado);color:#fff}

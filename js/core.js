@@ -2,7 +2,7 @@
    Enredaditos GaLia · núcleo: utilidades, base de datos, cálculos, sesión y rutas
    Base: app Cocoa y Betún (misma estructura, adaptada a amigurumis)
    ===================================================================== */
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.0';
 const LOCAL = !(window.CONFIG && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
 const PFX = 'enr_';
 const TABLAS = ['perfiles','materiales','movimientos','modelos','modelo_materiales','clientes','pedidos','pagos','dinero'];
