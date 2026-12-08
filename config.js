@@ -1,5 +1,5 @@
 // ===============================================================
-//  Enredaditos GaLia · Configuración de Supabase (v1.1.0)
+//  Enredaditos GaLia · Configuración de Supabase (v1.1.1) · proyecto Enredaditos-GaLia
 //
 //  MIENTRAS ESTÉ VACÍO, la app funciona en MODO DEMO (datos de
 //  ejemplo guardados solo en el celular). Para usarla de verdad:
@@ -10,6 +10,6 @@
 //  las reglas (RLS) del SQL. NUNCA pongas la secret key.
 // ===============================================================
 window.CONFIG = {
-  SUPABASE_URL: "",
-  SUPABASE_KEY: ""
+  SUPABASE_URL: "https://htzkkifumxuvblcflkkp.supabase.co",
+  SUPABASE_KEY: "sb_publishable_33AKMk4v5fxM1916N4scPA_Vuq6y5GA"
 };

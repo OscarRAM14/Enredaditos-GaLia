@@ -1,6 +1,6 @@
-// Service worker · Enredaditos GaLia v1.1.0
+// Service worker · Enredaditos GaLia v1.1.1
 // Permite instalar la app y abrirla aunque falle el internet.
-const VERSION = 'enr-1.1.0';
+const VERSION = 'enr-1.1.1';
 const SHELL = ['./', 'index.html', 'css/estilos.css', 'js/core.js', 'js/fotos.js', 'js/vistas.js', 'js/mas.js', 'config.js', 'manifest.json',
                'img/logo.png', 'img/logo-horizontal.png', 'icons/icon-192.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {

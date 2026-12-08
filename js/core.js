@@ -2,7 +2,7 @@
    Enredaditos GaLia · núcleo: utilidades, base de datos, cálculos, sesión y rutas
    Base: app Cocoa y Betún (misma estructura, adaptada a amigurumis)
    ===================================================================== */
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 const LOCAL = !(window.CONFIG && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
 const PFX = 'enr_';
 const TABLAS = ['perfiles','materiales','movimientos','modelos','modelo_materiales','clientes','pedidos','pagos','dinero'];
@@ -377,8 +377,14 @@ async function iniciar(){
     S.perfil = byId('perfiles', store.get('yo')) || S.d.perfiles[0];
     return arrancarRutas();
   }
+  // Enlaces que llegan por correo: confirmar cuenta, cambiar contraseña o enlace vencido
+  const h0 = location.hash;
+  S._recovery = /type=recovery/.test(h0);
+  const errLink = /error_code=otp_expired|error=access_denied/.test(h0);
   await cargarScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
   S.sb = supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY);
+  S.sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY'){ S._recovery = true; vistaNuevaPass(); } });
+  if (errLink){ history.replaceState(null, '', location.pathname + location.search); setTimeout(() => toast('⚠️ Ese enlace ya venció o ya se usó. Pide uno nuevo.', 5000), 600); }
   if (publico){
     S.negocio = { ...NEGOCIO_DEF, ...(await DB.one('negocio').catch(() => ({}))) };
     S.ajustes = { ...AJUSTES_DEF };
@@ -392,6 +398,7 @@ async function iniciar(){
 }
 async function entrar(user){
   S.user = user;
+  if (S._recovery) return vistaNuevaPass();
   const { data:perfil } = await S.sb.from('perfiles').select('*').eq('id', user.id).maybeSingle();
   S.perfil = perfil;
   if (!perfil || !perfil.activo) return vistaEspera();
@@ -414,7 +421,8 @@ function vistaLogin(modo='entrar'){
         <label class="f">Contraseña</label><input class="i" name="pass" type="password" required minlength="6" autocomplete="${modo==='registro'?'new-password':'current-password'}">
         <button class="btn full" style="margin-top:14px">${modo==='registro' ? 'Crear cuenta' : 'Entrar'}</button>
       </form>
-      ${modo==='registro' ? '<p class="muted">La primera cuenta que se crea queda como administradora. Las siguientes las tiene que aprobar una administradora.</p>' : ''}
+      ${modo==='entrar' ? '<p style="text-align:center;margin:12px 0 0"><a href="javascript:void 0" id="olvide">¿Olvidaste tu contraseña?</a></p>' : ''}
+      ${modo==='registro' ? '<p class="muted">Usa una contraseña que recuerdes (mínimo 6 letras o números). Si eres parte del equipo, la administradora aprobará tu cuenta.</p>' : ''}
     </div>
   </div>`;
   $$('[data-m]').forEach(b => b.onclick = () => vistaLogin(b.dataset.m));
@@ -422,15 +430,54 @@ function vistaLogin(modo='entrar'){
     e.preventDefault(); const f = formData(e.target); const btn = e.target.querySelector('button'); btn.disabled = true;
     try {
       if (modo === 'registro'){
-        const { data, error } = await S.sb.auth.signUp({ email:f.email, password:f.pass, options:{ data:{ nombre:f.nombre } } });
+        const { data, error } = await S.sb.auth.signUp({ email:f.email.trim(), password:f.pass, options:{ data:{ nombre:f.nombre }, emailRedirectTo: urlApp() } });
         if (error) throw error;
-        if (!data.session){ toast('Revisa tu correo para confirmar la cuenta', 5000); btn.disabled = false; return; }
+        if (!data.session) return vistaRevisaCorreo(f.email.trim());
         await entrar(data.user);
       } else {
-        const { data, error } = await S.sb.auth.signInWithPassword({ email:f.email, password:f.pass });
+        const { data, error } = await S.sb.auth.signInWithPassword({ email:f.email.trim(), password:f.pass });
         if (error) throw error; await entrar(data.user);
       }
-    } catch(err){ toast('⚠️ ' + (err.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos' : err.message), 4000); btn.disabled = false; }
+    } catch(err){ toast('⚠️ ' + traducirError(err.message), 5000); btn.disabled = false; }
+  };
+  const olv = $('#olvide'); if (olv) olv.onclick = () => modal(`<h2>¿Olvidaste tu contraseña?</h2>
+    <p>Escribe tu correo. Te llegará un enlace para poner una contraseña nueva (revisa también "Spam" o "Promociones").</p>
+    <form id="fo"><input class="i" name="email" type="email" required autocomplete="email" value="${esc(($('#fl [name=email]') || {}).value || '')}">
+    <button class="btn full" style="margin-top:12px">Enviarme el enlace</button></form>`, el => {
+      $('#fo', el).onsubmit = async e => { e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true;
+        const { error } = await S.sb.auth.resetPasswordForEmail(formData(e.target).email.trim(), { redirectTo: urlApp() });
+        if (error){ toast('⚠️ ' + traducirError(error.message), 5000); b.disabled = false; return; }
+        closeModal(); toast('Listo: revisa tu correo 📧', 5000); };
+    });
+}
+const urlApp = () => location.origin + location.pathname;
+function traducirError(m=''){
+  if (/Invalid login credentials/i.test(m)) return 'Correo o contraseña incorrectos';
+  if (/Email not confirmed/i.test(m)) return 'Falta confirmar tu correo: abre el mensaje que te llegó y toca el enlace';
+  if (/already registered|already been registered/i.test(m)) return 'Ese correo ya tiene cuenta: usa "Entrar"';
+  if (/Password should be at least/i.test(m)) return 'La contraseña debe tener al menos 6 caracteres';
+  if (/rate limit|security purposes/i.test(m)) return 'Espera un minuto antes de volver a intentarlo';
+  return m;
+}
+function vistaRevisaCorreo(email){
+  $('#app').innerHTML = `<div class="login"><img class="logo" src="img/logo.png" alt="">
+    <div class="card" style="text-align:center"><h2>📧 Revisa tu correo</h2>
+    <p>Te enviamos un mensaje a <b>${esc(email)}</b>. Ábrelo y toca <b>"Confirm your mail"</b>. Eso te regresa a la app ya con tu cuenta lista.</p>
+    <p class="muted mini">¿No llega? Busca en "Spam" o "Promociones". Puede tardar un par de minutos.</p>
+    <button class="btn" onclick="location.reload()">Ya lo confirmé, entrar</button></div></div>`;
+}
+function vistaNuevaPass(){
+  $('#app').innerHTML = `<div class="login"><img class="logo" src="img/logo.png" alt="">
+    <div class="card"><h2>Pon tu contraseña nueva</h2>
+    <form id="fnp"><label class="f">Contraseña nueva</label><input class="i" name="pass" type="password" minlength="6" required autocomplete="new-password">
+    <label class="f">Repítela</label><input class="i" name="pass2" type="password" minlength="6" required autocomplete="new-password">
+    <button class="btn full" style="margin-top:14px">Guardar contraseña</button></form></div></div>`;
+  $('#fnp').onsubmit = async e => {
+    e.preventDefault(); const f = formData(e.target);
+    if (f.pass !== f.pass2) return toast('Las dos contraseñas no coinciden');
+    const { error } = await S.sb.auth.updateUser({ password:f.pass });
+    if (error) return toast('⚠️ ' + traducirError(error.message), 5000);
+    S._recovery = false; toast('Contraseña cambiada ✔'); history.replaceState(null, '', urlApp() + '#/hoy'); location.reload();
   };
 }
 function vistaEspera(){
@@ -450,7 +497,7 @@ function ruta(nombre, fn){ RUTAS[nombre] = fn; }
 function ir(h){ location.hash = h; }
 function arrancarRutas(){
   window.onhashchange = render;
-  if (!location.hash) location.hash = '#/hoy';
+  if (!location.hash || /access_token|error=|type=/.test(location.hash)) history.replaceState(null, '', urlApp() + '#/hoy');
   render();
 }
 function render(){
