@@ -257,6 +257,7 @@ ruta('pedido', id => {
       <a class="btn verde" target="_blank" rel="noopener" href="${waLink(p.telefono, msgListo)}">WhatsApp: ya está listo</a>` : ''}
       ${p.fecha_entrega ? `<a class="btn sec" target="_blank" rel="noopener" href="${gcalLink({ titulo:`Entregar ${tituloPedido(p)} · ${p.cliente}`, inicio:p.fecha_entrega, fin, detalles:`Pedido #${p.folio}. Resta: ${money(saldo)}` })}">📅 Google Calendar</a>` : ''}
       <a class="btn sec" href="#/pedido-editar/${p.id}">✏️ Editar</a>
+      <button class="btn fucsia" id="bHoja">📄 ${p.estado === 'cotizacion' ? 'Cotización formal' : 'Nota de pedido'}</button>
     </div>
     <button class="btn peligro full" id="bBorrar" style="margin-top:12px">Borrar pedido</button>
   `, { atras:true, nav:'pedidos' });
@@ -268,6 +269,14 @@ ruta('pedido', id => {
   });
   $$('[data-dp]').forEach(b => b.onclick = async () => { if (!await confirmar('¿Borrar este pago?')) return; await guardar(() => DB.del('pagos', b.dataset.dp), 'Pago borrado'); await recargar('pagos'); render(); });
   $('#bPago').onclick = () => modalPago(p);
+  $('#bHoja').onclick = () => { const esCot = p.estado === 'cotizacion'; const ini = p.fecha_entrega ? Math.max(1, Math.round((new Date(p.fecha_entrega) - new Date()) / 86400000)) : diasDeTejido(horasPedido(p));
+    modalHoja({ tipo: esCot ? 'cotizacion' : 'nota', folio: String(p.folio || ''), modelo_id: p.modelo_id, tamano: p.tamano, cliente: p.cliente.replace(/^Ejemplo: /,''),
+      pieza: tituloPedido(p), colores: p.colores || '', detalles: detallesPieza({ tamano:p.tamano, cm: mo && mo.cm, dificultad:p.dificultad, cantidad:p.cantidad }),
+      fotoPropia: p.foto_final_url || p.foto_ref_url || null, fotoPropiaTxt: p.foto_final_url ? 'Foto del trabajo terminado' : 'Foto de referencia del cliente',
+      fotoPropiaPie: p.foto_final_url ? 'Tu pieza terminada' : 'Referencia enviada por el cliente',
+      total: num(p.precio), anticipo: Math.round(num(p.precio) * num(S.ajustes.anticipo_pct) / 100), pagado: pagado, dias: ini,
+      entregaTxt: p.fecha_entrega ? 'Entrega: ' + fLarga(p.fecha_entrega) : '',
+      condiciones: ['Gracias por tu compra. Conserva esta nota.', saldo > 0 ? `El resto (${money(saldo)}) se paga al recibir tu pieza.` : 'Pedido pagado por completo.', 'Cada pieza se teje a mano y es única.'] }); };
   $('#bFF').onclick = async () => {
     const [url] = await subirFotosEditadas({ multiple:false, carpeta:'trabajos', titulo:'Foto del trabajo terminado' }); if (!url) return;
     await guardar(() => DB.upd('pedidos', p.id, { foto_final_url:url }), 'Foto guardada 📸'); await recargar('pedidos'); render();
@@ -482,10 +491,15 @@ ruta('modelo', id => {
       ${htmlCotizacion(q)}
       ${num(m.precio) > 0 ? `<p class="nota">Precio fijo en catálogo: <b>${money(m.precio)}</b> (sugerido ${money(q.sugerido)}). ${num(m.precio) < q.costo ? '⚠️ ¡Está por debajo del costo!' : ''}</p>` : '<p class="muted mini">Usa el precio sugerido. Para fijar uno, edita el modelo.</p>'}
     </div>
+    <button class="btn fucsia full" id="bHoja" style="margin-bottom:10px">📄 Cotización formal de este modelo</button>
     <div class="grid2"><a class="btn sec" href="#/modelo-editar/${m.id}">✏️ Editar</a><button class="btn sec" id="bAj">± Ajustar piezas listas</button></div>
     <button class="btn peligro full" id="bBorrar" style="margin-top:12px">Borrar modelo</button>
   `, { atras:true, nav:'catalogo' });
   activarGalerias();
+  $('#bHoja').onclick = () => { const pr = precioModelo(m);
+    modalHoja({ tipo:'cotizacion', folio:folioCotizacion(), modelo_id:m.id, tamano:m.tamano, pieza:m.nombre, colores:'',
+      detalles: detallesPieza({ tamano:m.tamano, cm:m.cm, dificultad:m.dificultad, cantidad:1 }), total:pr, anticipo: Math.round(pr * num(S.ajustes.anticipo_pct) / 100),
+      dias: diasDeTejido(q.horas), inmediata: num(m.existencia) > 0, nota: m.descripcion || '' }); };
   $('#bFoto').onclick = async () => {
     const urls = await subirFotosEditadas({ multiple:true }); if (!urls.length) return;
     const fs = [...fotosDe(m), ...urls];

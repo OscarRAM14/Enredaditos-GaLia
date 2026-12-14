@@ -111,7 +111,7 @@ function recortar(src, mascara, ajuste=0){
 /* Editor: devuelve un Blob JPEG cuadrado, o null si se cancela */
 function editarFoto(fuente, { titulo='Ajusta tu foto', paso='' } = {}){
   return new Promise(async resolve => {
-    const abrir = u => new Promise((ok, err) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => err(new Error('No se pudo abrir la foto')); im.src = u; });
+    const abrir = u => cargarImgCanvas(u).then(im => { if (!im) throw new Error('No se pudo abrir la foto'); return im; });
     let url = fuente instanceof Blob ? URL.createObjectURL(fuente) : fuente, img;
     try {
       if (fuente instanceof Blob && esHeic(fuente)) throw new Error('heic');

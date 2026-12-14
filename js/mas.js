@@ -38,6 +38,9 @@ ruta('cotizar', () => {
     <div class="card">
       <p class="muted">Para cuando te piden algo y quieres saber cuánto cobrar. Elige tamaño y dificultad; si ya sabes cuánto estambre lleva, agrégalo para que sea más exacto.</p>
       <form id="fq">
+        <label class="f">🧸 Parecido a un modelo del catálogo (opcional)</label>
+        <select class="i" name="modelo_id"><option value="">Ninguno: es algo nuevo</option>${S.d.modelos.slice().sort((a,b) => a.nombre.localeCompare(b.nombre)).map(m => `<option value="${m.id}">${esc(m.nombre)}${fotosDe(m).length ? ' 📷' : ''}</option>`).join('')}</select>
+        <p class="muted mini">Si eliges uno, se copian su tamaño, dificultad y estambre, y su foto sale en la cotización formal.</p>
         <div class="grid2">
           <div><label class="f">Tamaño</label><select class="i" name="tamano">${opciones(TAMANOS, 'chico')}</select></div>
           <div><label class="f">Dificultad</label><select class="i" name="dificultad">${opciones(DIFICULTAD, 'facil')}</select></div>
@@ -49,14 +52,26 @@ ruta('cotizar', () => {
       </form>
     </div>
     <div class="card lila" id="cot"></div>
-    <div class="grid2"><a class="btn" href="#/pedido-nuevo">＋ Convertir en pedido</a><button class="btn sec" id="cp">Copiar mensaje</button></div>
+    <div class="grid2"><button class="btn fucsia" id="bHoja">📄 Cotización formal</button><a class="btn" href="#/pedido-nuevo">＋ Convertir en pedido</a></div>
+    <p style="text-align:center;margin:10px 0 0"><a href="javascript:void 0" id="cp">o copiar solo el texto</a></p>
     ${isAdmin() ? '<p class="muted mini" style="margin-top:10px">¿Los números no te cuadran? Cambia tu pago por hora, horas por tamaño o margen en Más → Ajustes → Precios.</p>' : ''}`, { atras:true, nav:'mas' });
   const fm = $('#fq'); let ult;
   const calc = () => { const f = formData(fm);
     $('#ayT').textContent = `${TAMANOS[f.tamano][1]} · ${DIFICULTAD[f.dificultad][1]}`;
     ult = cotizar({ lineas, tamano:f.tamano, dificultad:f.dificultad, horas:f.horas, piezas:f.piezas });
-    $('#cot').innerHTML = `<h3>🧮 Resultado</h3>${htmlCotizacion(ult)}`; };
+    const mo = byId('modelos', f.modelo_id);
+    const fijo = mo && num(mo.precio) > 0 && mo.tamano === f.tamano && mo.dificultad === f.dificultad;
+    if (fijo){ ult.sugerido = num(mo.precio); ult.total = ult.sugerido * Math.max(1, num(f.piezas)); }
+    $('#cot').innerHTML = `<h3>🧮 Resultado</h3>${htmlCotizacion(ult)}${fijo ? `<p class="nota" style="margin-top:8px">Se usa el precio fijo de <b>${esc(mo.nombre)}</b> en el catálogo (${money(mo.precio)}). Si cambias tamaño o dificultad, se vuelve a calcular.</p>` : ''}`; };
   fm.oninput = calc; editorLineas($('#lin'), lineas, calc); calc();
+  $('[name=modelo_id]', fm).onchange = e => { const m = byId('modelos', e.target.value); if (!m) return;
+    $('[name=tamano]', fm).value = m.tamano || 'chico'; $('[name=dificultad]', fm).value = m.dificultad || 'facil'; $('[name=horas]', fm).value = m.horas || '';
+    lineas.length = 0; recetaDe(m.id).forEach(r => lineas.push({ material_id:r.material_id, cantidad:num(r.cantidad) })); editorLineas($('#lin'), lineas, calc); calc(); };
+  $('#bHoja').onclick = () => { const f = formData(fm); const n = Math.max(1, num(f.piezas)); const mo = byId('modelos', f.modelo_id);
+    modalHoja({ tipo:'cotizacion', folio:folioCotizacion(), tamano:f.tamano, modelo_id: mo ? mo.id : null,
+      pieza: mo ? mo.nombre : `Amigurumi ${TAMANOS[f.tamano][0].toLowerCase()} personalizado`,
+      detalles: detallesPieza({ tamano:f.tamano, cm: mo && mo.tamano === f.tamano ? mo.cm : null, dificultad:f.dificultad, cantidad:n }), total:ult.total,
+      anticipo: Math.round(ult.total * num(S.ajustes.anticipo_pct) / 100), dias: diasDeTejido(ult.horas * n) }); };
   $('#cp').onclick = () => { const f = formData(fm);
     const t = `¡Hola! 🧶 Tu amigurumi ${TAMANOS[f.tamano][0].toLowerCase()} (${TAMANOS[f.tamano][1]}) ${num(f.piezas) > 1 ? '× ' + f.piezas + ' ' : ''}queda en ${money(ult.total)}. Para apartarlo se deja el ${num(S.ajustes.anticipo_pct)}% de anticipo (${money(Math.round(ult.total * num(S.ajustes.anticipo_pct) / 100))}). Tiempo aproximado: ${Math.ceil(ult.horas * Math.max(1,num(f.piezas)) / Math.max(0.5, num(S.ajustes.horas_dia))) + num(S.ajustes.dias_colchon)} días. — ${nombreNegocio()}`;
     navigator.clipboard.writeText(t).then(() => toast('Mensaje copiado ✔'), () => modal(`<textarea class="i" style="min-height:160px">${esc(t)}</textarea>`)); };

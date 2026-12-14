@@ -2,7 +2,7 @@
    Enredaditos GaLia · núcleo: utilidades, base de datos, cálculos, sesión y rutas
    Base: app Cocoa y Betún (misma estructura, adaptada a amigurumis)
    ===================================================================== */
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.1';
 const LOCAL = !(window.CONFIG && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
 const PFX = 'enr_';
 const TABLAS = ['perfiles','materiales','movimientos','modelos','modelo_materiales','clientes','pedidos','pagos','dinero','videos','aprender'];
@@ -110,6 +110,18 @@ function comprimir(file, max=1400, calidad=0.84){
     };
     img.onerror = () => rej(new Error('No se pudo leer la foto'));
     img.src = url;
+  });
+}
+/* Carga una foto para dibujarla en un lienzo. Las fotos de internet se piden con una marca
+   distinta para no usar la copia guardada del catálogo (esa copia no se deja dibujar). */
+function cargarImgCanvas(src){
+  return new Promise(res => {
+    if (!src) return res(null);
+    const intentar = (u, cors, fallo) => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = fallo; im.src = u; };
+    if (!/^https?:/i.test(src)) return intentar(src, false, () => res(null));
+    const u = src + (src.includes('?') ? '&' : '?') + 'lienzo=1';
+    intentar(u, true, () => fetch(src, { mode:'cors', cache:'reload' }).then(r => r.ok ? r.blob() : Promise.reject())
+      .then(b => intentar(URL.createObjectURL(b), false, () => res(null))).catch(() => res(null)));
   });
 }
 const blobToDataURL = b => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
