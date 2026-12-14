@@ -1,0 +1,42 @@
+# Enredaditos GaLia · evita que Supabase (plan gratis) pause la base de datos.
+# Supabase pausa los proyectos gratis con poca actividad durante 7 días.
+# Este flujo consulta la base cada 3 días (no cambia ningún dato).
+# Además, el día 1 de cada mes guarda un registro en el repositorio, porque GitHub
+# apaga los flujos programados de repositorios sin actividad por 60 días.
+# Crear en GitHub como: .github/workflows/mantener-supabase.yml
+name: Mantener Supabase activo
+on:
+  schedule:
+    - cron: '41 16 */3 * *'   # días 1, 4, 7… de cada mes, 10:41 am hora de México
+  workflow_dispatch:          # botón "Run workflow" para probarlo a mano
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar la base (3 intentos)
+        run: |
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" \
+              "https://htzkkifumxuvblcflkkp.supabase.co/rest/v1/modelos?select=id&limit=1" \
+              -H "apikey: sb_publishable_33AKMk4v5fxM1916N4scPA_Vuq6y5GA")
+            echo "Intento $i: respuesta $code"
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 30
+          done
+          echo "Supabase no respondió. Si el proyecto está pausado, actívalo en el panel de Supabase."
+          exit 1
+      - uses: actions/checkout@v4
+      - name: Guardar fecha del último ping (solo el día 1)
+        run: |
+          if [ "$(date -u +%d)" = "01" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            date -u +"%Y-%m-%d %H:%M UTC" > .github/ultimo-ping.txt
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add .github/ultimo-ping.txt
+            git commit -m "Ping mensual a Supabase" || echo "Sin cambios"
+            git push
+          else
+            echo "Hoy no toca registro mensual"
+          fi
