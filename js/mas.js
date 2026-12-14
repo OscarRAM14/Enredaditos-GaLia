@@ -4,6 +4,7 @@
    ===================================================================== */
 ruta('mas', () => {
   const items = [
+    ['aprender','🎓','Aprender con videos','Idea del día, tutoriales de YouTube, tu ruta y tus videos'],
     ['cotizar','🧮','Cotizar un personalizado','Calcula el precio por tamaño, dificultad y estambre'],
     ['compras','🛒','Lista de compras','Lo que falta para tus pedidos y lo que se acaba'],
     ['calendario','📅','Calendario','Entregas y cuándo empezar a tejer'],

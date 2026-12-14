@@ -187,3 +187,13 @@ html[data-tema=oscuro] .pos-grid button.on{background:var(--morado);color:#fff}
 .editor-wrap .cv-foto{position:relative;z-index:1}
 .editor-wrap .cv-sello{z-index:2}
 .editor-wrap .guia{z-index:3}
+/* Aprender (v1.4.0) */
+.vid-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vid{background:#fff;border-radius:var(--r);box-shadow:var(--sombra);overflow:hidden;cursor:pointer}
+.vid .mini-vid{aspect-ratio:16/9;background:#2B2340 center/cover no-repeat;display:flex;align-items:center;justify-content:center}
+.vid .mini-vid span{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.125rem}
+.vid .tx{padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:0.875rem}
+.vid .tx .tag{align-self:flex-start}
+.yt{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.yt iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+html[data-tema=oscuro] .vid{background:#211B2D}

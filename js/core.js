@@ -2,10 +2,10 @@
    Enredaditos GaLia · núcleo: utilidades, base de datos, cálculos, sesión y rutas
    Base: app Cocoa y Betún (misma estructura, adaptada a amigurumis)
    ===================================================================== */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 const LOCAL = !(window.CONFIG && CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
 const PFX = 'enr_';
-const TABLAS = ['perfiles','materiales','movimientos','modelos','modelo_materiales','clientes','pedidos','pagos','dinero'];
+const TABLAS = ['perfiles','materiales','movimientos','modelos','modelo_materiales','clientes','pedidos','pagos','dinero','videos','aprender'];
 
 const CATEGORIAS = ['Animalitos','Muñecas','Llaveros','Bebé','Temporada','Personalizados','Otros'];
 const CAT_MAT = { estambre:['🧶','Estambre'], relleno:['☁️','Relleno'], ojos:['👀','Ojos de seguridad'], accesorio:['🎀','Accesorios'], empaque:['🎁','Empaque'] };
@@ -399,7 +399,8 @@ async function iniciar(){
 async function entrar(user){
   S.user = user;
   if (S._recovery) return vistaNuevaPass();
-  const { data:perfil } = await S.sb.from('perfiles').select('*').eq('id', user.id).maybeSingle();
+  const { data:perfil, error:errPerfil } = await S.sb.from('perfiles').select('*').eq('id', user.id).maybeSingle();
+  if (errPerfil) return vistaSinServidor(errPerfil);
   S.perfil = perfil;
   if (!perfil || !perfil.activo) return vistaEspera();
   await cargarTodo();
@@ -457,7 +458,16 @@ function traducirError(m=''){
   if (/already registered|already been registered/i.test(m)) return 'Ese correo ya tiene cuenta: usa "Entrar"';
   if (/Password should be at least/i.test(m)) return 'La contraseña debe tener al menos 6 caracteres';
   if (/rate limit|security purposes/i.test(m)) return 'Espera un minuto antes de volver a intentarlo';
+  if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(m)) return 'No se pudo conectar con el servidor. Revisa tu internet. Si sí tienes internet, el servidor puede estar en pausa: avísale a Nacho.';
   return m;
+}
+function vistaSinServidor(err){
+  console.warn('servidor', err);
+  $('#app').innerHTML = `<div class="login"><img class="logo" src="img/logo.png" alt="">
+    <div class="card" style="text-align:center"><h2>😴 El servidor no responde</h2>
+    <p>Tu información está guardada y segura, pero ahorita la app no se puede conectar.</p>
+    <p class="muted">Revisa que tengas internet. Si sí tienes, es probable que el servidor se haya pausado por no usarse varios días: avísale a Nacho para que lo active (tarda unos minutos).</p>
+    <button class="btn" onclick="location.reload()">Reintentar</button></div></div>`;
 }
 function vistaRevisaCorreo(email){
   $('#app').innerHTML = `<div class="login"><img class="logo" src="img/logo.png" alt="">
@@ -497,7 +507,8 @@ function ruta(nombre, fn){ RUTAS[nombre] = fn; }
 function ir(h){ location.hash = h; }
 function arrancarRutas(){
   window.onhashchange = render;
-  if (!location.hash || /access_token|error=|type=/.test(location.hash)) history.replaceState(null, '', urlApp() + '#/hoy');
+  if (!(typeof revisarCompartido === 'function' && revisarCompartido()) && (!location.hash || /access_token|error=|type=/.test(location.hash)))
+    history.replaceState(null, '', urlApp() + '#/hoy');
   render();
 }
 function render(){

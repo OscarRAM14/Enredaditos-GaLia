@@ -68,6 +68,8 @@ ruta('hoy', () => {
       <button class="btn sec" id="bVenta">🛍️ Venta rápida</button>
       <button class="btn sec" id="bUse">🧶 Usé estambre</button>
     </div>
+    ${(() => { const t = temaDelDia(); return `<a class="card lila" href="#/aprender" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:12px 14px">
+      <span style="font-size:1.75rem">🎓</span><div class="grow"><div class="muted mini">Idea para aprender hoy</div><b>${esc(t.nombre)}</b></div><span>›</span></a>`; })()}
     ${empezar.length ? `<div class="card amarillo"><h2>🧶 Empieza a tejer ya</h2><p class="muted mini">Según tus horas de tejido al día, estos pedidos ya deberían ir en el gancho.</p>${empezar.map(p => filaPed(p, ` · entrega ${fCorta(p.fecha_entrega)}`)).join('')}</div>` : ''}
     <div class="card"><h2>📅 Entregas de los próximos 7 días</h2>
       ${entregas.length ? entregas.map(p => filaPed(p, ` · ${fLarga(p.fecha_entrega)}${saldoDe(p) > 0 ? ' · debe ' + money(saldoDe(p)) : ''}`)).join('') : '<p class="muted">Sin entregas esta semana.</p>'}</div>
