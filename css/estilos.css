@@ -182,3 +182,8 @@ html[data-tema=oscuro] .fotos-grid .ft.nueva{background:#211B2D}
 .pos-grid button.on{background:var(--morado);border-color:var(--morado);color:#fff}
 html[data-tema=oscuro] .pos-grid button{background:#211B2D;color:var(--morado-o)}
 html[data-tema=oscuro] .pos-grid button.on{background:var(--morado);color:#fff}
+/* Quitar fondo (v1.3.0) */
+.editor-wrap .cv-fondo{position:absolute;top:8px;left:8px;width:calc(100% - 16px);aspect-ratio:1/1;border-radius:10px;pointer-events:none}
+.editor-wrap .cv-foto{position:relative;z-index:1}
+.editor-wrap .cv-sello{z-index:2}
+.editor-wrap .guia{z-index:3}
