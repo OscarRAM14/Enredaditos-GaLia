@@ -1,0 +1,132 @@
+{
+ "version": 1,
+ "nota": "Modelos de Elena para agregar al catálogo desde la app (Catálogo → Agregar). Tamaño y dificultad son aproximados.",
+ "modelos": [
+  {
+   "nombre": "Bluey",
+   "foto": "catalogo/bluey.jpg",
+   "categoria": "Animalitos",
+   "tamano": "mediano",
+   "dificultad": "media"
+  },
+  {
+   "nombre": "Conejita con corazón",
+   "foto": "catalogo/conejita-corazon.jpg",
+   "categoria": "Animalitos",
+   "tamano": "mediano",
+   "dificultad": "facil"
+  },
+  {
+   "nombre": "Goku niño",
+   "foto": "catalogo/goku-nino.jpg",
+   "categoria": "Muñecas",
+   "tamano": "chico",
+   "dificultad": "dificil"
+  },
+  {
+   "nombre": "Hello Kitty vaquera",
+   "foto": "catalogo/hello-kitty-vaquera.jpg",
+   "categoria": "Muñecas",
+   "tamano": "chico",
+   "dificultad": "media"
+  },
+  {
+   "nombre": "Jack, Zero y calabaza",
+   "foto": "catalogo/jack-zero-calabaza.jpg",
+   "categoria": "Temporada",
+   "tamano": "grande",
+   "dificultad": "dificil"
+  },
+  {
+   "nombre": "Juan Carlos Bodoque",
+   "foto": "catalogo/juan-carlos-bodoque.jpg",
+   "categoria": "Muñecas",
+   "tamano": "mediano",
+   "dificultad": "media"
+  },
+  {
+   "nombre": "Kenia Os con conejito",
+   "foto": "catalogo/kenia-os.jpg",
+   "categoria": "Muñecas",
+   "tamano": "mediano",
+   "dificultad": "dificil"
+  },
+  {
+   "nombre": "Knuckles",
+   "foto": "catalogo/knuckles.jpg",
+   "categoria": "Muñecas",
+   "tamano": "grande",
+   "dificultad": "dificil"
+  },
+  {
+   "nombre": "Labubu rosa",
+   "foto": "catalogo/labubu-rosa.jpg",
+   "categoria": "Muñecas",
+   "tamano": "chico",
+   "dificultad": "media"
+  },
+  {
+   "nombre": "Maceta con flor de corazón",
+   "foto": "catalogo/maceta-flor-corazon.jpg",
+   "categoria": "Otros",
+   "tamano": "chico",
+   "dificultad": "facil"
+  },
+  {
+   "nombre": "Master Chief",
+   "foto": "catalogo/master-chief.jpg",
+   "categoria": "Muñecas",
+   "tamano": "mediano",
+   "dificultad": "dificil"
+  },
+  {
+   "nombre": "Muñeco con sombrero",
+   "foto": "catalogo/muneco-sombrero.jpg",
+   "categoria": "Muñecas",
+   "tamano": "chico",
+   "dificultad": "dificil"
+  },
+  {
+   "nombre": "Snoopy",
+   "foto": "catalogo/snoopy.jpg",
+   "categoria": "Animalitos",
+   "tamano": "chico",
+   "dificultad": "media"
+  },
+  {
+   "nombre": "Sonic llavero",
+   "foto": "catalogo/sonic-llavero.jpg",
+   "categoria": "Llaveros",
+   "tamano": "mini",
+   "dificultad": "media"
+  },
+  {
+   "nombre": "Stitch",
+   "foto": "catalogo/stitch.jpg",
+   "categoria": "Animalitos",
+   "tamano": "mediano",
+   "dificultad": "media"
+  },
+  {
+   "nombre": "Tazas de café",
+   "foto": "catalogo/tazas-cafe.jpg",
+   "categoria": "Otros",
+   "tamano": "chico",
+   "dificultad": "facil"
+  },
+  {
+   "nombre": "Tortugas llavero (girasol, sandía y fresa)",
+   "foto": "catalogo/tortugas-llavero.jpg",
+   "categoria": "Llaveros",
+   "tamano": "mini",
+   "dificultad": "media"
+  },
+  {
+   "nombre": "Trapos",
+   "foto": "catalogo/trapos.jpg",
+   "categoria": "Muñecas",
+   "tamano": "mediano",
+   "dificultad": "media"
+  }
+ ]
+}

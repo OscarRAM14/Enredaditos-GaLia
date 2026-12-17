@@ -267,7 +267,7 @@ ruta('ayuda', () => pagina('Cómo se usa', `
    ===================================================================== */
 function vistaPublica(cat='Todos'){
   const N = S.negocio;
-  const mods = S.d.modelos.filter(m => m.publico).sort((a,b) => (b.destacado - a.destacado) || (num(a.orden) - num(b.orden)));
+  const mods = S.d.modelos.filter(m => m.publico).sort((a,b) => (b.destacado - a.destacado) || a.nombre.localeCompare(b.nombre, 'es', { sensitivity:'base' }));
   const cats = ['Todos', ...CATEGORIAS.filter(c => mods.some(m => m.categoria === c))];
   const lista = mods.filter(m => cat === 'Todos' || m.categoria === cat);
   const precio = m => num(m.precio) > 0 ? num(m.precio) : num(m.precio_sugerido) > 0 ? num(m.precio_sugerido) : (S.d.materiales.length ? cotizarModelo(m).sugerido : 0);

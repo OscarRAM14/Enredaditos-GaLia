@@ -432,10 +432,11 @@ function formPedido(p, modeloId){
    ===================================================================== */
 ruta('catalogo', (cat='Todos') => {
   const cats = ['Todos', ...CATEGORIAS.filter(c => S.d.modelos.some(m => m.categoria === c))];
-  const lista = S.d.modelos.filter(m => cat === 'Todos' || m.categoria === cat).sort((a,b) => (num(a.orden) - num(b.orden)) || a.nombre.localeCompare(b.nombre));
+  const lista = S.d.modelos.filter(m => cat === 'Todos' || m.categoria === cat).sort((a,b) => a.nombre.localeCompare(b.nombre, 'es', { sensitivity:'base' }));
   const linkPub = location.href.split('#')[0].split('?')[0] + '?catalogo';
   pagina('Catálogo', `
     <div class="grid2" style="margin-bottom:8px"><button class="btn fucsia" id="bDesdeFoto">📸 Nuevo desde una foto</button><a class="btn" href="#/modelo-nuevo">＋ Nuevo modelo</a></div>
+    <div id="impCat"></div>
     <button class="btn sec full" id="bLink" style="margin-bottom:10px">🔗 Catálogo para clientes</button>
     <div class="chips">${cats.map(c => `<a class="chip ${c===cat?'on':''}" href="#/catalogo/${encodeURIComponent(c)}">${esc(c)}</a>`).join('')}</div>
     ${lista.length ? `<div class="prod-grid">${lista.map(m => `<a class="prod" href="#/modelo/${m.id}">
@@ -445,6 +446,7 @@ ruta('catalogo', (cat='Todos') => {
       : vacio('📸', 'Tu catálogo empieza con fotos de lo que ya has vendido. Toca "Nuevo desde una foto", acomódala y ponle nombre y receta de estambre.')}
   `);
   sincronizarSugeridos();
+  ofrecerImportacion();
   $('#bDesdeFoto').onclick = async () => {
     const urls = await subirFotosEditadas({ multiple:true, titulo:'Foto para el catálogo' }); if (!urls.length) return;
     S._prefillModelo = { fotos:urls, foto_url:urls[0] }; ir('#/modelo-nuevo');
@@ -456,6 +458,41 @@ ruta('catalogo', (cat='Todos') => {
       $('#cp', el).onclick = () => navigator.clipboard.writeText(linkPub).then(() => toast('Enlace copiado ✔'), () => toast('Mantén presionado para copiar'));
     });
 });
+
+/* Modelos de Elena preparados (fotos con logo en /catalogo). Solo admin; se agregan una vez, sin duplicar por nombre. */
+const _normNombre = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+async function modelosPendientes(){
+  try {
+    const r = await fetch('catalogo/modelos.json?v=' + APP_VERSION, { cache:'no-cache' }); if (!r.ok) return [];
+    const j = await r.json(); const ya = new Set(S.d.modelos.map(m => _normNombre(m.nombre)));
+    return (j.modelos || []).filter(x => !ya.has(_normNombre(x.nombre)));
+  } catch(e){ return []; }
+}
+async function ofrecerImportacion(){
+  if (!isAdmin()) return;
+  const pend = await modelosPendientes(); const box = $('#impCat'); if (!box || !pend.length) return;
+  box.innerHTML = `<div class="card lila" style="margin-bottom:10px"><h3>🧸 ${pend.length} modelos tuyos listos para agregar</h3>
+    <p class="muted mini">Ya tienen su foto con el logo. Se agregan <b>ocultos</b> para clientes: entra a cada uno, pon su precio y medida y marca "Mostrar en el catálogo para clientes".</p>
+    <div class="mini-fotos" style="display:flex;gap:6px;overflow-x:auto;margin:8px 0">${pend.map(x => `<img src="${esc(x.foto)}" alt="${esc(x.nombre)}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none">`).join('')}</div>
+    <button class="btn fucsia full" id="bImp">Agregar ${pend.length} modelos al catálogo</button></div>`;
+  $('#bImp').onclick = async () => {
+    const btn = $('#bImp'); btn.disabled = true; let ok = 0, fallos = [];
+    for (const x of pend){
+      btn.textContent = `Agregando ${ok + fallos.length + 1} de ${pend.length}…`;
+      try {
+        const blob = await (await fetch(x.foto)).blob();
+        const url = await DB.subir(blob, 'modelos');
+        await DB.ins('modelos', { nombre:x.nombre, categoria:x.categoria || 'Otros', descripcion:x.descripcion || '', foto_url:url, fotos:[url],
+          tamano:x.tamano || 'chico', cm:x.cm || null, dificultad:x.dificultad || 'media', horas:null, precio:x.precio || null,
+          existencia:0, publico:false, destacado:false, orden:S.d.modelos.length + ok + 1 });
+        ok++;
+      } catch(e){ console.warn('importar', x.nombre, e); fallos.push(x.nombre); }
+    }
+    await recargar('modelos');
+    toast(fallos.length ? `Se agregaron ${ok}. Faltaron: ${fallos.join(', ')}` : `Listo: ${ok} modelos agregados 🧸`);
+    if (location.hash.startsWith('#/catalogo')) render(); else ir('#/catalogo');
+  };
+}
 
 /* Guarda el precio sugerido en cada modelo para que el catálogo público lo muestre sin ver costos */
 let _sincronizando = false;
