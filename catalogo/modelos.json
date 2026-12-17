@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "nota": "Modelos de Elena para agregar al catálogo desde la app (Catálogo → Agregar). Tamaño y dificultad son aproximados.",
  "modelos": [
   {
@@ -59,6 +59,13 @@
    "dificultad": "dificil"
   },
   {
+   "nombre": "Kuromi",
+   "foto": "catalogo/kuromi.jpg",
+   "categoria": "Muñecas",
+   "tamano": "mediano",
+   "dificultad": "media"
+  },
+  {
    "nombre": "Labubu rosa",
    "foto": "catalogo/labubu-rosa.jpg",
    "categoria": "Muñecas",
@@ -80,11 +87,18 @@
    "dificultad": "dificil"
   },
   {
-   "nombre": "Muñeco con sombrero",
-   "foto": "catalogo/muneco-sombrero.jpg",
+   "nombre": "Mohana",
+   "foto": "catalogo/mohana.jpg",
    "categoria": "Muñecas",
-   "tamano": "chico",
+   "tamano": "mediano",
    "dificultad": "dificil"
+  },
+  {
+   "nombre": "Niño graduado",
+   "foto": "catalogo/nino-graduado.jpg",
+   "categoria": "Personalizados",
+   "tamano": "mediano",
+   "dificultad": "media"
   },
   {
    "nombre": "Snoopy",
@@ -106,6 +120,16 @@
    "categoria": "Animalitos",
    "tamano": "mediano",
    "dificultad": "media"
+  },
+  {
+   "nombre": "Suga (Agust D)",
+   "antes": [
+    "Muñeco con sombrero"
+   ],
+   "foto": "catalogo/suga-agust-d.jpg",
+   "categoria": "Muñecas",
+   "tamano": "chico",
+   "dificultad": "dificil"
   },
   {
    "nombre": "Tazas de café",

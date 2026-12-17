@@ -464,13 +464,24 @@ const _normNombre = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]
 async function modelosPendientes(){
   try {
     const r = await fetch('catalogo/modelos.json?v=' + APP_VERSION, { cache:'no-cache' }); if (!r.ok) return [];
-    const j = await r.json(); const ya = new Set(S.d.modelos.map(m => _normNombre(m.nombre)));
-    return (j.modelos || []).filter(x => !ya.has(_normNombre(x.nombre)));
+    const j = await r.json(); const lista = j.modelos || [];
+    // nombres corregidos: si ya existe con el nombre de antes, se renombra en lugar de duplicarlo
+    if (isAdmin()) for (const x of lista) for (const viejo of (x.antes || [])){
+      const m = S.d.modelos.find(m => _normNombre(m.nombre) === _normNombre(viejo));
+      if (m && !S.d.modelos.some(o => _normNombre(o.nombre) === _normNombre(x.nombre))){
+        try { await DB.upd('modelos', m.id, { nombre:x.nombre }); m.nombre = x.nombre; } catch(e){ console.warn('renombrar', e); }
+      }
+    }
+    const ya = new Set(S.d.modelos.map(m => _normNombre(m.nombre)));
+    return lista.filter(x => !ya.has(_normNombre(x.nombre)) && !(x.antes || []).some(v => ya.has(_normNombre(v))));
   } catch(e){ return []; }
 }
 async function ofrecerImportacion(){
   if (!isAdmin()) return;
-  const pend = await modelosPendientes(); const box = $('#impCat'); if (!box || !pend.length) return;
+  const antes = S.d.modelos.map(m => m.nombre).join('|');
+  const pend = await modelosPendientes();
+  if (S.d.modelos.map(m => m.nombre).join('|') !== antes && location.hash.startsWith('#/catalogo')) return render();
+  const box = $('#impCat'); if (!box || !pend.length) return;
   box.innerHTML = `<div class="card lila" style="margin-bottom:10px"><h3>🧸 ${pend.length} modelos tuyos listos para agregar</h3>
     <p class="muted mini">Ya tienen su foto con el logo. Se agregan <b>ocultos</b> para clientes: entra a cada uno, pon su precio y medida y marca "Mostrar en el catálogo para clientes".</p>
     <div class="mini-fotos" style="display:flex;gap:6px;overflow-x:auto;margin:8px 0">${pend.map(x => `<img src="${esc(x.foto)}" alt="${esc(x.nombre)}" style="width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none">`).join('')}</div>
